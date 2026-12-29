@@ -1,4 +1,4 @@
-FROM ruby:3.3-slim
+FROM ruby:4.1-slim
 
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends \
@@ -9,9 +9,9 @@ RUN apt-get update -qq && \
 
 WORKDIR /app
 
-COPY Gemfile* ./
+COPY Gemfile .ruby-version ./
 
-RUN bundle install
+RUN bundle install --jobs 4 --retry 3
 
 COPY . .
 
