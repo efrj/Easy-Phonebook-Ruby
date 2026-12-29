@@ -1,7 +1,7 @@
 <h1 class="page-header">Contacts <small>with the letter <strong><%= @letter.upcase %></strong></small></h1>
 
 <% if @files.empty? %>
-  <div class="alert theme-info">
+  <div class="alert alert-info">
     <i class="fa fa-info-circle"></i> No contacts found for letter <strong><%= @letter.upcase %></strong>.
   </div>
 <% else %>
@@ -9,11 +9,11 @@
     <div class="contact-item">
       <strong><i class="fa fa-user"></i> <%= contact_name f %></strong>
       <div class="contact-actions">
-        <a href="#" data-action="edit" data-letter="<%= file_letter f %>" data-file="<%= file_name f %>" class="contact_action btn-solid theme-success btn-sm">
+        <a href="#" data-action="edit" data-letter="<%= file_letter f %>" data-file="<%= file_name f %>" class="contact_action btn btn-success btn-sm">
           <i class="fa fa-eye"></i> View / <i class="fa fa-edit"></i> Edit
         </a>
-        <form method="post" action="/contact/delete/<%= file_letter f %>/<%= file_name f %>" class="d-inline" data-confirm="Do you really want to delete this contact?">
-          <button type="submit" class="btn-solid theme-danger btn-sm">
+        <form method="post" action="/contact/delete/<%= file_letter f %>/<%= file_name f %>" class="d-inline" data-confirm="delete" data-contact-name="<%= contact_name f %>">
+          <button type="submit" class="btn btn-danger btn-sm">
             <i class="fa fa-times-circle"></i> Delete
           </button>
         </form>
@@ -22,17 +22,3 @@
   <% end %>
 <% end %>
 
-<!-- Native dialog element styled with Bootstrap 6: no custom backdrop needed,
-     the browser renders ::backdrop in the top layer automatically. -->
-<dialog class="dialog" id="contactDialog" aria-labelledby="contactDialogTitle">
-  <div class="dialog-header">
-    <h4 class="dialog-title" id="contactDialogTitle"><i class="fa fa-user-circle"></i> Contact</h4>
-    <button type="button" class="btn-close" data-close-dialog aria-label="Close"></button>
-  </div>
-  <div class="dialog-body">
-    <!-- Content loaded via fetch -->
-  </div>
-  <div class="dialog-footer">
-    <!-- Footer content if needed -->
-  </div>
-</dialog>

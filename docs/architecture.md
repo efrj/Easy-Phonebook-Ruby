@@ -61,9 +61,10 @@ path separators, `..`, or null bytes are rejected with `ArgumentError`.
 `Contact#save` → 302/303 to `/letter/<letter>` with `flash[:notice]`.
 
 **Edit:** letter page → edit button fetches `GET /contact/show/:letter/:file`
-into the native dialog → submit posts to `/contact/save` with hidden
+into the contact modal → submit asks for confirmation in the generic
+confirmation modal → posts to `/contact/save` with hidden
 `letter_contact`/`xml_file` → `Contact#update` → redirect.
 
-**Delete:** letter page → delete form posts to
-`/contact/delete/:letter/:file` (with a JS confirm) → `Contact#drop_file` →
-redirect back to the letter page.
+**Delete:** letter page → delete form asks for confirmation in the generic
+confirmation modal → posts to `/contact/delete/:letter/:file` →
+`Contact#drop_file` → redirect back to the letter page.

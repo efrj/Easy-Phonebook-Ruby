@@ -7,9 +7,9 @@ A simple and elegant phonebook application built with Ruby and Sinatra framework
 - Create, read, update, and delete contacts
 - Alphabetical organization of contacts by first letter
 - No database required - contacts stored as XML files
-- Modern gradient-based UI with Bootstrap 6
+- Formal navy-blue UI with Bootstrap 5 (solid colors, no gradients)
 - Responsive design with mobile support
-- Native dialog element for viewing/editing contacts (no jQuery)
+- Bootstrap modals for viewing/editing contacts, plus confirmation modals for save/delete (no jQuery)
 - Flash messages for user feedback, including error reporting
 - Custom 404 page
 - Docker support for easy deployment
@@ -20,8 +20,8 @@ A simple and elegant phonebook application built with Ruby and Sinatra framework
 - **Ruby 4.1** - Programming language
 - **Sinatra 4** - Lightweight web framework
 - **Nokogiri** - XML parsing and manipulation
-- **Bootstrap 6.0.0-alpha.2** - UI framework (pinned CDN, see [docs/frontend.md](docs/frontend.md))
-- **Vanilla JS + fetch** - DOM interaction and dialog loading (jQuery removed)
+- **Bootstrap 5.3.9** - UI framework (pinned CDN, see [docs/frontend.md](docs/frontend.md))
+- **Vanilla JS + fetch** - DOM interaction and modal loading (jQuery removed)
 - **Font Awesome 4.7.0** - Icon library
 - **Puma** - Web server
 - **Docker** - Containerization
@@ -42,11 +42,11 @@ easy-phonebook-ruby/
 ├── helpers/
 │   └── contacts_helper.rb     # View helper methods (ContactsHelper module)
 ├── views/
-│   ├── layout.erb             # Master layout template (Bootstrap 6)
+│   ├── layout.erb             # Master layout template (Bootstrap 5 + modals)
 │   ├── index.erb              # Homepage with alphabet grid
-│   ├── list.erb               # Contact listing by letter + edit dialog
+│   ├── list.erb               # Contact listing by letter + delete forms
 │   ├── new.erb                # New contact form
-│   ├── show.erb               # Edit contact form (dialog fragment)
+│   ├── show.erb               # Edit contact form (modal fragment)
 │   └── not_found.erb          # Custom 404 page
 ├── test/
 │   ├── test_helper.rb         # Suite setup with isolated temp storage
@@ -131,14 +131,14 @@ More details, including environment variables (`SESSION_SECRET`,
 ### Editing a Contact
 
 1. Navigate to a contact and click "View / Edit"
-2. Modify the contact information in the dialog
-3. Click "Save Changes"
+2. Modify the contact information in the modal
+3. Click "Save Changes" and confirm in the confirmation modal
 4. The original contact will be updated (renames move it to the right letter)
 
 ### Deleting a Contact
 
 1. Navigate to a contact
-2. Click "Delete" and confirm
+2. Click "Delete" and confirm in the confirmation modal
 3. The contact will be permanently removed
 
 ## Data Persistence
@@ -172,7 +172,7 @@ touched. See [docs/testing.md](docs/testing.md).
 - [docs/setup.md](docs/setup.md) - Running with Docker or local Ruby
 - [docs/architecture.md](docs/architecture.md) - Routes, flows, and storage
 - [docs/testing.md](docs/testing.md) - Test suite guide
-- [docs/frontend.md](docs/frontend.md) - Bootstrap 6 notes and class mapping
+- [docs/frontend.md](docs/frontend.md) - Bootstrap 5 notes, class reference, and modal behavior
 - [release-log/](release-log/) - Dated release notes
 
 ## Development

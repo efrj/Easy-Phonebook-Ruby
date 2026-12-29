@@ -1,55 +1,66 @@
-# Frontend (Bootstrap 6)
+# Frontend (Bootstrap 5)
 
-The UI runs on **Bootstrap `6.0.0-alpha.2`**, pinned via CDN in
+The UI runs on **Bootstrap `5.3.9`** (latest stable v5), pinned via CDN in
 `views/layout.erb`:
 
 ```html
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
 ```
 
 There is no jQuery: `public/assets/js/main.js` is vanilla JS (`fetch` +
-native `<dialog>` API). Custom styling lives in
-`public/assets/css/custom-styles.css`; the old vendored Bootstrap 4,
+the global `bootstrap.Modal` API from the UMD bundle). Custom styling lives
+in `public/assets/css/custom-styles.css`; the old vendored Bootstrap 4,
 jQuery, Popper, Glyphicons, and Bootswatch files were deleted.
 
-## Class mapping (what changed from Bootstrap 4)
+## Visual identity
 
-| Before (v4) | Now (v6) | Where |
+Formal theme, no gradients: solid navy `#2c3e50` (hover `#1a252f`) as the
+default color on a light `#eef2f7` background, with solid dark red `#c0392b`
+(hover `#922b21`) reserved for danger actions and alerts.
+
+## Class reference (Bootstrap 5 names)
+
+| Element | Classes | Where |
 | --- | --- | --- |
-| `btn btn-primary/success/...` | `btn-solid theme-primary/success/...` | All buttons |
-| `btn btn-default` | `btn-outline theme-secondary` | Dialog close button |
-| `alert alert-info/danger` | `alert theme-info/danger` | Flash messages |
-| `text-muted` | `fg-muted` | Footer |
-| `form-group` | `mb-3` + `form-label` | Forms |
-| `close` + `data-dismiss` | `btn-close` + `data-bs-dismiss` | Alert/dismiss buttons |
-| `data-toggle`, `data-target` | `data-bs-toggle`, `data-bs-target` | Navbar, dropdowns |
-| `mr-auto` | `me-auto` | Navbar |
-| `navbar-light` | `data-bs-theme="light"` | Navbar |
-| `.modal` + custom backdrop | Native `<dialog class="dialog">` with `dialog-header/body/footer` | Contact edit dialog |
+| Buttons | `btn btn-primary/success/danger/secondary` | All buttons |
+| Alerts | `alert alert-info/danger` | Flash messages |
+| Muted text | `text-muted` | Footer |
+| Forms | `mb-3` + `form-label` | Forms |
+| Dismiss buttons | `btn-close` + `data-bs-dismiss` | Alert/modal close buttons |
+| Toggles | `data-bs-toggle`, `data-bs-target` | Navbar, dropdowns |
+| Navbar spacing | `me-auto` | Navbar |
+| Light navbar | `navbar-light` | Navbar |
+| Contact dialog | `.modal` + `modal-dialog/header/body/footer` | Contact edit modal |
 
-## How the edit dialog works
+## How the edit modal works
 
-`views/list.erb` renders one `<dialog id="contactDialog">`. Clicking
-View/Edit fetches `/contact/show/:letter/:file` into `.dialog-body` and
-calls `showModal()`. The browser provides the backdrop (`::backdrop`),
-focus handling, and Escape-to-close natively, which removed the old
-custom-backdrop element and all modal z-index workarounds. Close buttons
-use `data-close-dialog`; clicking the backdrop also closes.
+`views/layout.erb` renders one `<div class="modal" id="contactModal">` as a
+direct child of `<body>`. This placement is required: nesting the modal
+inside `main.container` (which creates its own stacking context) makes
+Bootstrap's backdrop paint over the modal. Clicking View/Edit fetches
+`/contact/show/:letter/:file` into `.modal-body` and calls
+`bootstrap.Modal.show()`. Bootstrap's JS bundle also powers the navbar
+collapse, dropdowns, dismissible alerts, and the modal backdrop
+declaratively.
 
-Bootstrap's JS bundle still powers the navbar collapse, dropdowns, and
-dismissible alerts declaratively. Note it is an ES-module build: it no
-longer creates a global `bootstrap` object.
+## How the confirmation modal works
 
-## Alpha caveats
+Delete and save actions confirm through a second, generic modal
+(`#confirmModal`, also a direct child of `<body>` in `views/layout.erb`)
+instead of the native `window.confirm()`. Any form with a `data-confirm`
+attribute is intercepted by a delegated `submit` listener in `main.js`
+(delegated because the edit form is loaded later via `fetch`):
 
-- **6.0.0-alpha.2 is a pre-release** (Nov 2026); stable remains 5.3.x and no
-  stable v6 date is announced. Classes or JS APIs may still change.
-- The pinned CDN version keeps builds reproducible; review the
-  [official migration guide](https://getbootstrap.com/docs/6.0/guides/migration/)
-  before bumping to a newer alpha or the stable release.
-- v6 targets modern browsers only (roughly Chrome/Edge 138+, Firefox 147+,
-  Safari 26+). Older browsers may misrender layouts.
-- If stability matters more than v6 features, switching the two CDN URLs to
-  `bootstrap@5.3.9` requires re-applying the v5 class names listed above in
-  reverse (notably `btn-*`, `alert-*`, and the `.modal` structure).
+| `data-confirm` | Form | Confirm button |
+| --- | --- | --- |
+| `delete` | Delete form in `views/list.erb` (contact name via `data-contact-name`) | Red `Delete` |
+| `save` | Edit form in `views/show.erb` | Navy `Save changes` |
+
+The delete form sits inline in the page, so the confirm modal opens
+directly. The edit form lives inside the contact modal, and stacked
+modals share one backdrop and misbehave — so for a save, the contact
+modal is hidden first and the confirm modal opens on its
+`hidden.bs.modal` event; cancelling re-opens the contact modal with the
+untouched form. Confirming calls the native `form.submit()`, which skips
+the delegated listener (no loop) and performs the regular POST.

@@ -1,4 +1,4 @@
-<form name="form_edit" id="form_edit" method="post" action="/contact/save">
+<form name="form_edit" id="form_edit" method="post" action="/contact/save" data-confirm="save">
     <legend>View / Edit Contact</legend>
     <div class="mb-3">
         <label for="contact_name" class="form-label">Name</label>
@@ -26,6 +26,6 @@
     </div>
     <input type="hidden" id="letter_contact" name="letter_contact" value="<%= @letter_contact %>">
     <input type="hidden" id="xml_file" name="xml_file" value="<%= @xml_file %>">
-    <button type="submit" class="btn-solid theme-success"><i class="fa fa-check-circle"></i> Save Changes</button>
-    <button type="button" class="btn-outline theme-secondary" data-close-dialog>Close</button>
+        <button type="submit" class="btn btn-success"><i class="fa fa-check-circle"></i> Save Changes</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
 </form>
