@@ -1,20 +1,23 @@
-helpers do
-  def contact_name file
-    file_name = file.split('/')
-    contact_name = file_name[3].gsub('_', ' ')
-    contact_name = contact_name.gsub('.xml', '').upcase
-    return contact_name
+# frozen_string_literal: true
+
+# View helpers that derive display values from a contact file path.
+# Written as a plain module so views (via Sinatra's `helpers`) and the
+# test suite can share the same implementation.
+module ContactsHelper
+  # "contacts/letters/a/john_doe.xml" -> "JOHN DOE"
+  def contact_name(file)
+    File.basename(file, '.xml').tr('_', ' ').upcase
   end
 
-  def file_letter file
-    file_name = file.split('/')
-    file_letter = file_name[2]
-    return file_letter
+  # "contacts/letters/a/john_doe.xml" -> "a"
+  def file_letter(file)
+    File.basename(File.dirname(file))
   end
 
-  def file_name file
-    file_name = file.split('/')
-    file_name = file_name[3].gsub('.xml', '')
-    return file_name
+  # "contacts/letters/a/john_doe.xml" -> "john_doe"
+  def file_name(file)
+    File.basename(file, '.xml')
   end
 end
+
+helpers ContactsHelper

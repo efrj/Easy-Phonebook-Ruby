@@ -1,22 +1,49 @@
-load 'models/contact.rb'
+# frozen_string_literal: true
 
-names = ["Ronald", "Peter", "Adam", "Shaquile", "Keanu", "Rocky", "Oliver", "Jake", "Noah", "James", "Jack", "Connor", "Donald", "Donaldson", "Liam", "John", "Harry", "Callum", "Mason", "Robert", "Jacob", "Michael", "Charlie", "Kyle", "William", "Thomas", "Joe", "Ethan", "David", "George", "Reece", "Richard", "Oscar", "Rhys", "Alexander", "Joseph", "Charles", "Damian", "Daniel", "Amelia", "Margaret", "Jameson", "Michely", "Mickey", "Emma", "Mary", "Samantha", "Olivia", "Patricia", "Isla", "Bethany", "Sophia", "Jennifer", "Emily", "Elizabeth", "Isabella", "Donna", "Poppy", "Joanne", "Ava", "Linda", "Megan", "Mia", "Barbara", "Victoria", "Susan", "Jessica", "Lauren", "Abigail", "Margaret", "Lily", "Michelle", "Madison", "Mariah", "Sophie", "Tracy", "Charlotte", "Sarah", "Vada", "Dana", "Serena", "Zyon", "Zion", "Zachary", "Zac", "Xeno", "Yngo", "Travis", "Victor", "Lando", "Walter", "Cristopher", "Robertson", "Peterson", "Johnson"]
-surnames = ["Nelson", "Parker", "Silverstone", "Jameson", "Jackson", "Dickson", "Smith", "Murphy", "Smith", "Li", "Smith", "O'Kelly", "Johnson", "Jones", "Wilson", "O'Sullivan", "Williams", "Lam", "Brown", "Walsh", "Martin", "Brown", "Taylor", "Gelbero", "Davies", "O'Brien", "Miller", "Roy", "Byrne", "Davis", "Tremblay", "Morton", "Singh", "Evans", "O'Ryan", "Garcia", "Lee", "White", "Wang", "Thomas", "O'Connor", "Rodriguez", "Gagnon", "Roberts", "O'Neill", "Anderson", "Lancaster", "Halen", "Richards", "Denvers"]
+# Generates 50 sample contacts with random names, emails, birthdates and
+# phone numbers. Run it from the project root with:
+#
+#   bundle exec ruby seed.rb
+#
+# Faces no dependency on the current working directory besides the default
+# contacts storage; set CONTACTS_DIR to seed another location.
 
-i = 0
-total = 50
+require_relative 'models/contact'
 
-until i > total  do
-  i +=1;
-  name = names.shuffle[0]
-  surname = surnames.shuffle[0] + ' ' + surnames.shuffle[1]
-  full_name = name + ' ' + surname
-  email = full_name.downcase.gsub(' ', '_').gsub('\'', '') + '@example.com'
-  birthdate = rand(1940..2018).to_s + '/' + rand(01..12).to_s + '/' + rand(01..28).to_s
-  phone_number_random = Random.new
-  phone = '9' << phone_number_random.rand(0..9).to_s << phone_number_random.rand(0..9).to_s << phone_number_random.rand(0..9).to_s << '-' << phone_number_random.rand(0..9).to_s << phone_number_random.rand(0..9).to_s << phone_number_random.rand(0..9).to_s << phone_number_random.rand(0..9).to_s
+NAMES = %w[
+  Ronald Peter Adam Shaquile Keanu Rocky Oliver Jake Noah James Jack Connor
+  Donald Liam John Harry Callum Mason Robert Jacob Michael Charlie Kyle
+  William Thomas Joe Ethan David George Reece Richard Oscar Rhys Alexander
+  Joseph Charles Damian Daniel Amelia Margaret Jameson Michely Mickey Emma
+  Mary Samantha Olivia Patricia Isla Bethany Sophia Jennifer Emily Elizabeth
+  Isabella Donna Poppy Joanne Ava Linda Megan Mia Barbara Victoria Susan
+  Jessica Lauren Abigail Lily Michelle Madison Mariah Sophie Tracy Charlotte
+  Sarah Vada Dana Serena Zyon Zion Zachary Zac Xeno Yngo Travis Victor
+  Lando Walter Cristopher
+].freeze
 
-  contact = Contact.new
-  new_contact = contact.save(full_name, email, birthdate, phone)
-  puts 'Contact create: ' + full_name
+SURNAMES = [
+  'Nelson', 'Parker', 'Silverstone', 'Jameson', 'Jackson', 'Dickson',
+  'Smith', 'Murphy', 'Li', "O'Kelly", 'Johnson', 'Jones', 'Wilson',
+  "O'Sullivan", 'Williams', 'Lam', 'Brown', 'Walsh', 'Martin', 'Taylor',
+  'Gelbero', 'Davies', "O'Brien", 'Miller', 'Roy', 'Byrne', 'Davis',
+  'Tremblay', 'Morton', 'Singh', 'Evans', "O'Ryan", 'Garcia', 'Lee', 'White',
+  'Wang', 'Thomas', "O'Connor", 'Rodriguez', 'Gagnon', 'Roberts', "O'Neill",
+  'Anderson', 'Lancaster', 'Halen', 'Richards', 'Denvers'
+].freeze
+
+TOTAL = 50
+
+TOTAL.times do
+  full_name = "#{NAMES.sample} #{SURNAMES.sample} #{SURNAMES.sample}"
+  email = "#{full_name.downcase.gsub(/\s+/, '_').delete("'")}@example.com"
+  birthdate = format('%<year>d-%<month>02d-%<day>02d',
+                     year: rand(1940..2005), month: rand(1..12), day: rand(1..28))
+  phone = format('9%d%d%d-%d%d%d%d', rand(0..9), rand(0..9), rand(0..9),
+                 rand(0..9), rand(0..9), rand(0..9), rand(0..9))
+
+  Contact.new.save(full_name, email, birthdate, phone)
+  puts "Contact created: #{full_name}"
 end
+
+puts "Done: #{TOTAL} sample contacts created."

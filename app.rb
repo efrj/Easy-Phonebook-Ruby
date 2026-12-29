@@ -1,8 +1,11 @@
+# frozen_string_literal: true
+
 require 'sinatra'
 require 'sinatra/flash'
-require_relative 'models/contact.rb'
-require_relative 'helpers/contacts_helper.rb'
+require_relative 'models/contact'
+require_relative 'helpers/contacts_helper'
 
+set :session_secret, ENV.fetch('SESSION_SECRET', 'development-only-secret-change-me')
 enable :sessions
 
 get '/' do
@@ -15,39 +18,51 @@ end
 
 post '/contact/save' do
   contact = Contact.new
-  if params[:letter_contact] and params[:xml_file]
-    contact.drop_file params[:letter_contact], params[:xml_file]
-  end
+  attributes = [params[:contact_name], params[:contact_email],
+                params[:contact_birthdate], params[:contact_phone_number]]
 
-  new_contact = contact.save(params[:contact_name],
-    params[:contact_email],
-    params[:contact_birthdate],
-    params[:contact_phone_number])
+  letter =
+    if params[:letter_contact] && params[:xml_file]
+      contact.update(params[:letter_contact], params[:xml_file], *attributes)
+    else
+      contact.save(*attributes)
+    end
 
   flash[:notice] = 'The contact was saved successfully.'
-  redirect '/letter/' << new_contact
+  redirect "/letter/#{letter}"
+rescue ArgumentError => e
+  flash[:error] = "Could not save the contact: #{e.message}."
+  redirect back
 end
 
 get '/letter/:letter' do
-  contacts = Contact.new
-  @files = contacts.find_all params[:letter]
-  @letter = params[:letter]
+  @letter = params[:letter].to_s.downcase
+  halt 404 unless @letter.match?(Contact::LETTER_PATTERN)
+
+  @files = Contact.new.find_all(@letter)
   erb :list
 end
 
 get '/contact/show/:letter/:file' do
   @letter_contact = params[:letter]
   @xml_file = params[:file]
-  contact = Contact.new
-  @file = contact.find @letter_contact, @xml_file
-  erb :show, :layout => false do
-    erb :show
-  end
+  @file = Contact.new.find(@letter_contact, @xml_file)
+  halt 404 if @file.nil?
+
+  erb :show, layout: false
+rescue ArgumentError
+  halt 404
 end
 
-get '/contact/delete/:letter/:file' do
-  contact = Contact.new
-  contact.drop_file params[:letter], params[:file]
+post '/contact/delete/:letter/:file' do
+  Contact.new.drop_file(params[:letter], params[:file])
   flash[:notice] = 'The contact was deleted successfully.'
-  redirect '/letter/' << params[:letter]
+  redirect "/letter/#{params[:letter]}"
+rescue ArgumentError
+  halt 404
+end
+
+not_found do
+  status 404
+  erb :not_found
 end
