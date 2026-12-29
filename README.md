@@ -7,20 +7,23 @@ A simple and elegant phonebook application built with Ruby and Sinatra framework
 - Create, read, update, and delete contacts
 - Alphabetical organization of contacts by first letter
 - No database required - contacts stored as XML files
-- Modern gradient-based UI with Bootstrap 4
+- Modern gradient-based UI with Bootstrap 6
 - Responsive design with mobile support
-- AJAX-powered modal dialogs for editing contacts
-- Flash messages for user feedback
+- Native dialog element for viewing/editing contacts (no jQuery)
+- Flash messages for user feedback, including error reporting
+- Custom 404 page
 - Docker support for easy deployment
+- Unit and route test suite (Minitest + Rack::Test)
 
 ## Technology Stack
 
-- **Ruby 3.3** - Programming language
-- **Sinatra** - Lightweight web framework
+- **Ruby 4.1** - Programming language
+- **Sinatra 4** - Lightweight web framework
 - **Nokogiri** - XML parsing and manipulation
-- **Bootstrap 4.1.3** - UI framework with Bootswatch theme
-- **jQuery 3.3.1** - DOM manipulation and AJAX
+- **Bootstrap 6.0.0-alpha.2** - UI framework (pinned CDN, see [docs/frontend.md](docs/frontend.md))
+- **Vanilla JS + fetch** - DOM interaction and dialog loading (jQuery removed)
 - **Font Awesome 4.7.0** - Icon library
+- **Puma** - Web server
 - **Docker** - Containerization
 
 ## Project Structure
@@ -29,24 +32,33 @@ A simple and elegant phonebook application built with Ruby and Sinatra framework
 easy-phonebook-ruby/
 ├── app.rb                      # Main application file with routes
 ├── Gemfile                     # Ruby dependencies
+├── .ruby-version               # Pinned Ruby version (4.1.0)
+├── Rakefile                    # Default `rake test` task
 ├── Dockerfile                  # Docker container configuration
 ├── docker-compose.yml          # Docker Compose orchestration
-├── seed.rb                     # Sample data generator
+├── seed.rb                     # Sample data generator (50 contacts)
 ├── models/
 │   └── contact.rb             # Contact model with XML operations
 ├── helpers/
-│   └── contacts_helper.rb     # View helper methods
+│   └── contacts_helper.rb     # View helper methods (ContactsHelper module)
 ├── views/
-│   ├── layout.erb             # Master layout template
+│   ├── layout.erb             # Master layout template (Bootstrap 6)
 │   ├── index.erb              # Homepage with alphabet grid
-│   ├── list.erb               # Contact listing by letter
+│   ├── list.erb               # Contact listing by letter + edit dialog
 │   ├── new.erb                # New contact form
-│   └── show.erb               # Edit contact form
+│   ├── show.erb               # Edit contact form (dialog fragment)
+│   └── not_found.erb          # Custom 404 page
+├── test/
+│   ├── test_helper.rb         # Suite setup with isolated temp storage
+│   ├── contact_test.rb        # Model unit tests
+│   ├── app_test.rb            # Route tests
+│   └── contacts_helper_test.rb # Helper unit tests
+├── docs/                       # Setup, architecture, testing, frontend guides
+├── release-log/                # Dated release notes
 ├── public/
 │   └── assets/
-│       ├── css/               # Stylesheets
-│       ├── js/                # JavaScript files
-│       ├── fonts/             # Font files
+│       ├── css/               # Custom stylesheets (Bootstrap via CDN)
+│       ├── js/                # Vanilla JS interactions
 │       └── font-awesome/      # Font Awesome assets
 └── contacts/
     └── letters/               # XML files organized by letter
@@ -66,19 +78,19 @@ cd easy-phonebook-ruby
 
 3. Build and run with Docker Compose:
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 4. Access the application at `http://localhost:4567`
 
 5. To stop the application:
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ### Option 2: Local Installation
 
-1. Make sure Ruby 3.3+ is installed on your system
+1. Make sure Ruby 4.1+ is installed on your system (see `.ruby-version`)
 
 2. Clone the repository:
 ```bash
@@ -98,34 +110,36 @@ ruby app.rb
 
 5. Access the application at `http://localhost:4567`
 
+More details, including environment variables (`SESSION_SECRET`,
+`CONTACTS_DIR`, `RACK_ENV`), are in [docs/setup.md](docs/setup.md).
+
 ## Usage
 
 ### Creating a Contact
 
-1. Click on "New Contact" in the navigation bar
+1. Click on "Create new contact" in the navigation bar
 2. Fill in the contact details (name, email, birthdate, phone number)
-3. Click "Save Contact"
+3. Click "Registering"
 4. The contact will be saved and organized alphabetically
 
 ### Viewing Contacts
 
 1. On the homepage, click on any letter (A-Z) to view contacts
-2. Alternatively, use the "Contacts" dropdown in the navigation bar
-3. Click "View / Edit" to see contact details
+2. Alternatively, use the letter dropdowns in the navigation bar
+3. Click "View / Edit" to see contact details in a dialog
 
 ### Editing a Contact
 
 1. Navigate to a contact and click "View / Edit"
-2. Modify the contact information in the modal dialog
+2. Modify the contact information in the dialog
 3. Click "Save Changes"
-4. The original contact will be updated
+4. The original contact will be updated (renames move it to the right letter)
 
 ### Deleting a Contact
 
 1. Navigate to a contact
-2. Click "Delete"
-3. Confirm the deletion
-4. The contact will be permanently removed
+2. Click "Delete" and confirm
+3. The contact will be permanently removed
 
 ## Data Persistence
 
@@ -143,6 +157,24 @@ Contacts are stored as XML files in the `contacts/letters/` directory, organized
 
 When using Docker, contact data is persisted in a named volume (`phonebook-data`) to ensure data survives container restarts.
 
+## Testing
+
+```bash
+bundle exec rake test   # or: docker compose run --rm phonebook bundle exec rake test
+```
+
+The suite (31 tests) covers the model, the routes, and the helpers, and runs
+against an isolated temporary directory so real contact data is never
+touched. See [docs/testing.md](docs/testing.md).
+
+## Documentation
+
+- [docs/setup.md](docs/setup.md) - Running with Docker or local Ruby
+- [docs/architecture.md](docs/architecture.md) - Routes, flows, and storage
+- [docs/testing.md](docs/testing.md) - Test suite guide
+- [docs/frontend.md](docs/frontend.md) - Bootstrap 6 notes and class mapping
+- [release-log/](release-log/) - Dated release notes
+
 ## Development
 
 This project was created for educational purposes to demonstrate:
@@ -151,9 +183,10 @@ This project was created for educational purposes to demonstrate:
 - XML data manipulation with Nokogiri
 - RESTful routing patterns
 - Server-side rendering with ERB templates
-- AJAX requests for dynamic content
+- Fetch API with the native dialog element
 - CSS custom properties and modern design
 - Docker containerization
+- Unit and route testing with Minitest and Rack::Test
 
 ## License
 
