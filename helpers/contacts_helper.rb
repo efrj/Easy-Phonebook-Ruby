@@ -20,4 +20,6 @@ module ContactsHelper
   end
 end
 
-helpers ContactsHelper
+# Register with Sinatra when loaded by the app; the test suite requires
+# this file without Sinatra to unit-test the module in isolation.
+helpers ContactsHelper if respond_to?(:helpers, true)

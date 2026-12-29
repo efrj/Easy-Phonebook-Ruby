@@ -8,6 +8,12 @@ require_relative 'helpers/contacts_helper'
 set :session_secret, ENV.fetch('SESSION_SECRET', 'development-only-secret-change-me')
 enable :sessions
 
+configure :test do
+  # Rack::Test sends Host: example.org; allow any host in the test env.
+  # (No-op on Sinatra versions without host authorization.)
+  set :host_authorization, permitted_hosts: []
+end
+
 get '/' do
   erb :index
 end
