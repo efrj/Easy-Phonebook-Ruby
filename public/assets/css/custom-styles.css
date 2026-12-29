@@ -115,7 +115,7 @@ body::before {
   transform: translateX(5px);
 }
 
-.btn-warning {
+.btn-solid.theme-warning {
   background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
   border: none !important;
   border-radius: 50px !important;
@@ -127,12 +127,12 @@ body::before {
   margin-left: 15px;
 }
 
-.btn-warning:hover {
+.btn-solid.theme-warning:hover {
   transform: translateY(-3px) scale(1.05) !important;
   box-shadow: 0 8px 30px rgba(245, 87, 108, 0.6) !important;
 }
 
-.btn-warning i {
+.btn-solid.theme-warning i {
   margin-right: 8px;
 }
 
@@ -177,15 +177,19 @@ main.container {
   }
 }
 
-.alert-info {
+.alert.theme-info {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
 }
 
-.alert .close {
+.alert.theme-danger {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
   color: white;
+}
+
+.alert .btn-close {
+  filter: invert(1);
   opacity: 0.8;
-  text-shadow: none;
 }
 
 .footer {
@@ -197,7 +201,7 @@ main.container {
   z-index: 1;
 }
 
-.footer .text-muted {
+.footer .fg-muted {
   color: #667eea !important;
   font-weight: 600;
   text-align: center;
@@ -462,85 +466,66 @@ main.container {
   }
 }
 
-/* Custom Modal Backdrop - Complete control */
-.custom-modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+/* Dialog Styles (native <dialog> element with Bootstrap 6 classes).
+   The browser renders the dialog in the top layer, so no z-index or
+   custom backdrop workarounds are needed. */
+dialog.dialog {
+  border: none;
+  border-radius: 20px;
+  padding: 0;
+  width: min(800px, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+dialog.dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.5);
-  z-index: 1040;
-  display: none;
 }
 
-/* Modal Styles */
-.modal {
-  z-index: 1050 !important;
-}
-
-.modal-dialog {
-  z-index: 1051 !important;
-}
-
-.modal-content {
-  border-radius: 20px !important;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
-  overflow: hidden !important;
-  z-index: 1052 !important;
-}
-
-/* Center modal on screen */
-@media (min-width: 576px) {
-  .modal-dialog {
-    max-width: 500px;
-    margin: 1.75rem auto;
-  }
-  
-  .modal-dialog.modal-lg {
-    max-width: 800px;
-  }
-}
-
-.modal-header {
+.dialog-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   border-bottom: none;
   padding: 25px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-.modal-header .modal-title {
+.dialog-header .dialog-title {
   font-weight: 700;
   font-size: 1.5rem;
+  margin: 0;
 }
 
-.modal-header .close {
-  color: white;
+.dialog-header .btn-close {
+  filter: invert(1);
   opacity: 0.9;
-  text-shadow: none;
-  font-size: 2rem;
-  font-weight: 300;
   transition: all 0.3s ease;
+  flex-shrink: 0;
 }
 
-.modal-header .close:hover {
+.dialog-header .btn-close:hover {
   opacity: 1;
   transform: rotate(90deg);
 }
 
-.modal-body {
+.dialog-body {
   padding: 30px;
   background: white;
+  overflow-y: auto;
 }
 
-.modal-footer {
+.dialog-footer {
   border-top: none;
   padding: 20px 30px;
   background: #f8f9fa;
 }
 
-/* Form Styles inside Modal */
-.modal-body legend {
+/* Form Styles inside Dialog */
+.dialog-body legend {
   font-size: 1.3rem;
   font-weight: 600;
   color: #667eea;
@@ -549,17 +534,17 @@ main.container {
   margin-bottom: 25px;
 }
 
-.modal-body .form-group {
+.dialog-body .mb-3 {
   margin-bottom: 20px;
 }
 
-.modal-body .form-group label {
+.dialog-body .mb-3 label {
   font-weight: 600;
   color: #333;
   margin-bottom: 8px;
 }
 
-.modal-body .form-control {
+.dialog-body .form-control {
   border: 2px solid #e0e0e0;
   border-radius: 10px;
   padding: 12px 15px;
@@ -567,13 +552,14 @@ main.container {
   font-size: 1rem;
 }
 
-.modal-body .form-control:focus {
+.dialog-body .form-control:focus {
   border-color: #667eea;
   box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
   outline: none;
 }
 
-.modal-body .btn {
+.dialog-body .btn-solid,
+.dialog-body .btn-outline {
   border-radius: 50px;
   padding: 12px 30px;
   font-weight: 600;
@@ -581,24 +567,24 @@ main.container {
   margin-right: 10px;
 }
 
-.modal-body .btn-success {
+.dialog-body .btn-solid.theme-success {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
   box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
 }
 
-.modal-body .btn-success:hover {
+.dialog-body .btn-solid.theme-success:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
 }
 
-.modal-body .btn-default {
+.dialog-body .btn-outline.theme-secondary {
   background: white;
   border: 2px solid #e0e0e0;
   color: #666;
 }
 
-.modal-body .btn-default:hover {
+.dialog-body .btn-outline.theme-secondary:hover {
   background: #f8f9fa;
   border-color: #667eea;
   color: #667eea;
@@ -645,6 +631,14 @@ main.container {
   color: #333;
 }
 
+.contact-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .btn-sm {
   border-radius: 20px;
   padding: 8px 20px;
@@ -653,24 +647,24 @@ main.container {
   margin-right: 5px;
 }
 
-.btn-success {
+.btn-solid.theme-success {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
   box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
 }
 
-.btn-success:hover {
+.btn-solid.theme-success:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(102, 126, 234, 0.5);
 }
 
-.btn-danger {
+.btn-solid.theme-danger {
   background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
   border: none;
   box-shadow: 0 3px 10px rgba(245, 87, 108, 0.3);
 }
 
-.btn-danger:hover {
+.btn-solid.theme-danger:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(245, 87, 108, 0.5);
 }
