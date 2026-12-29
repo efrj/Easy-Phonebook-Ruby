@@ -10,7 +10,7 @@ TEST_CONTACTS_DIR = Dir.mktmpdir('easy-phonebook-test')
 
 ENV['RACK_ENV'] = 'test'
 ENV['CONTACTS_DIR'] = TEST_CONTACTS_DIR
-ENV['SESSION_SECRET'] = 'test-secret-not-for-production'
+ENV['SESSION_SECRET'] = 'test-only-secret-not-for-production-use-a-long-random-value-0123456789'
 
 require_relative '../models/contact'
 require_relative '../helpers/contacts_helper'

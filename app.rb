@@ -5,7 +5,9 @@ require 'sinatra/flash'
 require_relative 'models/contact'
 require_relative 'helpers/contacts_helper'
 
-set :session_secret, ENV.fetch('SESSION_SECRET', 'development-only-secret-change-me')
+# rack-session requires a secret of at least 64 characters.
+set :session_secret, ENV.fetch('SESSION_SECRET',
+                               'development-only-secret-change-me-in-production-use-a-long-random-value-0123456789')
 enable :sessions
 
 configure :test do
