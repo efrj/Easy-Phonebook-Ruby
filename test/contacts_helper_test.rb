@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'test_helper'
+require_relative '../helpers/contacts_helper'
 
 class ContactsHelperTest < Minitest::Test
   include ContactsHelper

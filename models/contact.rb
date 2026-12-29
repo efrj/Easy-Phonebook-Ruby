@@ -114,9 +114,16 @@ class Contact
 
   # Normalizes a contact name into a safe file name: spaces become
   # underscores and anything outside [a-z0-9_-] is removed, so the result
-  # can never escape the letter directory.
+  # can never escape the letter directory. Inputs carrying path separators,
+  # parent-directory markers or null bytes are rejected outright instead
+  # of being silently remapped.
   def normalize_file(name)
-    normalized = name.to_s.strip.downcase.gsub(/\s+/, '_').gsub(/[^a-z0-9_-]/, '')
+    raw = name.to_s.strip
+    if raw.match?(%r{[\\/]}) || raw.include?('..') || raw.include?("\0")
+      raise ArgumentError, "invalid file name: #{name.inspect}"
+    end
+
+    normalized = raw.downcase.gsub(/\s+/, '_').gsub(/[^a-z0-9_-]/, '')
     raise ArgumentError, "invalid file name: #{name.inspect}" unless normalized.match?(FILE_PATTERN)
 
     normalized

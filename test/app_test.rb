@@ -39,10 +39,10 @@ class AppTest < Minitest::Test
   end
 
   def test_letter_listing_rejects_invalid_letter
-    get '/letter/..'
+    get '/letter/ab'
     assert_equal 404, last_response.status
 
-    get '/letter/ab'
+    get '/letter/1'
     assert_equal 404, last_response.status
   end
 

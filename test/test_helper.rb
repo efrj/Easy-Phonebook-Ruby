@@ -13,7 +13,9 @@ ENV['CONTACTS_DIR'] = TEST_CONTACTS_DIR
 ENV['SESSION_SECRET'] = 'test-only-secret-not-for-production-use-a-long-random-value-0123456789'
 
 require_relative '../models/contact'
-require_relative '../helpers/contacts_helper'
+# NOTE: helpers/contacts_helper is intentionally NOT required here. Requiring
+# it would mark the file as loaded, so the app would skip it later and never
+# register the helpers with Sinatra. Unit tests require it directly.
 
 Minitest.after_run do
   FileUtils.remove_entry(TEST_CONTACTS_DIR)
